@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-beta.1",
+	"geode": "6.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -8,9 +8,9 @@
 	},
 	"id": "5hut.practice-hud",
 	"name": "Practice Suite",
-	"version": "v3.5.0",
+	"version": "v4.0.0",
 	"developer": "5hut",
-	"description": "Floating config menu, customizable HUD (FPS/CPS/images), practice music, noclip, speedhack, hitboxes, unlocks and safe mode. English / Español.",
+	"description": "Floating config menu, customizable HUD and labels, noclip (accuracy/limits), speedhack, hitboxes+trails, replay bot, frame stepper, layout mode, bypasses and safe mode. English / Español.",
 	"tags": [
 		"utility",
 		"interface",
@@ -42,7 +42,9 @@
 				"Red",
 				"Orange",
 				"Green",
-				"Cyan"
+				"Cyan",
+				"Mauve",
+				"Teal"
 			],
 			"description": "Highlight color of the in-game menu."
 		},
@@ -643,6 +645,341 @@
 				"input": true,
 				"slider": true
 			}
+		},
+		"theme": {
+			"type": "string",
+			"name": "Menu theme",
+			"default": "Default",
+			"one-of": [
+				"Default",
+				"Catppuccin Macchiato",
+				"Midnight",
+				"Light"
+			],
+			"description": "Colors of the in-game menu."
+		},
+		"t-noclip": {
+			"type": "title",
+			"name": "Noclip extras"
+		},
+		"noclip-acc-limit-on": {
+			"type": "bool",
+			"name": "Noclip accuracy limit",
+			"default": false,
+			"description": "Die for real if your noclip accuracy falls below the limit."
+		},
+		"noclip-acc-limit": {
+			"type": "float",
+			"name": "Accuracy limit (%)",
+			"default": 95.0,
+			"min": 1.0,
+			"max": 100.0,
+			"control": {
+				"input": true,
+				"slider": true
+			}
+		},
+		"noclip-death-limit-on": {
+			"type": "bool",
+			"name": "Noclip death limit",
+			"default": false,
+			"description": "Die for real after this many noclip deaths in one attempt."
+		},
+		"noclip-death-limit": {
+			"type": "int",
+			"name": "Death limit",
+			"default": 2,
+			"min": 1,
+			"max": 100,
+			"control": {
+				"input": true,
+				"slider": true
+			}
+		},
+		"t-tools": {
+			"type": "title",
+			"name": "Practice tools"
+		},
+		"frame-stepper": {
+			"type": "bool",
+			"name": "Frame stepper",
+			"default": false,
+			"description": "Freezes the game; press Step to advance. Shows on-screen buttons."
+		},
+		"stepper-ticks": {
+			"type": "int",
+			"name": "Ticks per step",
+			"default": 1,
+			"min": 1,
+			"max": 16,
+			"control": {
+				"input": true,
+				"slider": true
+			},
+			"description": "The game runs at 240 ticks per second."
+		},
+		"t-level": {
+			"type": "title",
+			"name": "Level"
+		},
+		"instant-mirror": {
+			"type": "bool",
+			"name": "Instant mirror",
+			"default": false,
+			"description": "Mirror portals flip the screen instantly."
+		},
+		"no-shake": {
+			"type": "bool",
+			"name": "No shake",
+			"default": false,
+			"description": "Removes camera shake (including the end shake)."
+		},
+		"layout-mode": {
+			"type": "bool",
+			"name": "Layout mode",
+			"default": false,
+			"description": "Hides decorations and glow so you only see the layout."
+		},
+		"all-passable": {
+			"type": "bool",
+			"name": "All passable",
+			"default": false,
+			"description": "Every solid block can be passed through."
+		},
+		"random-seed": {
+			"type": "bool",
+			"name": "Random seed",
+			"default": false,
+			"description": "Fixes the random seed so random triggers repeat."
+		},
+		"random-seed-value": {
+			"type": "int",
+			"name": "Seed",
+			"default": 1,
+			"min": 0,
+			"max": 999999,
+			"control": {
+				"input": true,
+				"slider": true
+			}
+		},
+		"solid-wave-trail": {
+			"type": "bool",
+			"name": "Solid wave trail",
+			"default": false,
+			"description": "Wave trail without the faded look."
+		},
+		"t-hitbox2": {
+			"type": "title",
+			"name": "Hitbox extras"
+		},
+		"hitbox-death-only": {
+			"type": "bool",
+			"name": "Only show death object",
+			"default": false,
+			"description": "After dying, highlights the object that killed you."
+		},
+		"hitbox-trail": {
+			"type": "bool",
+			"name": "Hitbox trail",
+			"default": false,
+			"description": "Draws the player's hitbox path behind it."
+		},
+		"hitbox-trail-length": {
+			"type": "int",
+			"name": "Trail length",
+			"default": 120,
+			"min": 10,
+			"max": 600,
+			"control": {
+				"input": true,
+				"slider": true
+			}
+		},
+		"t-bypass2": {
+			"type": "title",
+			"name": "Level bypasses"
+		},
+		"level-kick": {
+			"type": "bool",
+			"name": "No level kick",
+			"default": false,
+			"description": "Stops the game from kicking you out of modified levels."
+		},
+		"copy-bypass": {
+			"type": "bool",
+			"name": "Copy bypass",
+			"default": false,
+			"description": "Lets you copy levels that are not copyable."
+		},
+		"verify-bypass": {
+			"type": "bool",
+			"name": "Verify bypass",
+			"default": false,
+			"description": "Marks your levels as verified so you can upload them."
+		},
+		"endscreen-indicator": {
+			"type": "bool",
+			"name": "Endscreen cheat indicator",
+			"default": true,
+			"description": "Shows 'Cheats used' on the end screen when Safe mode kicks in."
+		},
+		"t-bot": {
+			"type": "title",
+			"name": "Replay bot"
+		},
+		"bot-mode": {
+			"type": "string",
+			"name": "Bot mode",
+			"default": "Off",
+			"one-of": [
+				"Off",
+				"Record",
+				"Replay"
+			],
+			"description": "Record your clicks, then replay them frame by frame."
+		},
+		"bot-slot": {
+			"type": "int",
+			"name": "Macro slot",
+			"default": 1,
+			"min": 1,
+			"max": 9,
+			"control": {
+				"input": true,
+				"slider": true
+			},
+			"description": "Macros are saved as slot<N>.phm in the mod's config folder."
+		},
+		"t-labels": {
+			"type": "title",
+			"name": "Custom labels"
+		},
+		"label1-enabled": {
+			"type": "bool",
+			"name": "Label 1 enabled",
+			"default": false
+		},
+		"label1-text": {
+			"type": "string",
+			"name": "Label 1 text",
+			"default": "{fps} FPS | {percent}%",
+			"description": "Variables: {fps} {cps} {maxcps} {clicks} {attempt} {percent} {time} {frame} {accuracy} {deaths} {speed} {level} {bot}. Use \\n for a new line."
+		},
+		"label1-slot": {
+			"type": "string",
+			"name": "Label 1 position",
+			"default": "Top Center",
+			"one-of": [
+				"Off",
+				"Top Left",
+				"Top Center",
+				"Top Right",
+				"Middle Left",
+				"Center",
+				"Middle Right",
+				"Bottom Left",
+				"Bottom Center",
+				"Bottom Right"
+			]
+		},
+		"label2-enabled": {
+			"type": "bool",
+			"name": "Label 2 enabled",
+			"default": false
+		},
+		"label2-text": {
+			"type": "string",
+			"name": "Label 2 text",
+			"default": "{cps} CPS | {clicks} clicks",
+			"description": "Variables: {fps} {cps} {maxcps} {clicks} {attempt} {percent} {time} {frame} {accuracy} {deaths} {speed} {level} {bot}. Use \\n for a new line."
+		},
+		"label2-slot": {
+			"type": "string",
+			"name": "Label 2 position",
+			"default": "Bottom Center",
+			"one-of": [
+				"Off",
+				"Top Left",
+				"Top Center",
+				"Top Right",
+				"Middle Left",
+				"Center",
+				"Middle Right",
+				"Bottom Left",
+				"Bottom Center",
+				"Bottom Right"
+			]
+		},
+		"label3-enabled": {
+			"type": "bool",
+			"name": "Label 3 enabled",
+			"default": false
+		},
+		"label3-text": {
+			"type": "string",
+			"name": "Label 3 text",
+			"default": "Attempt {attempt}",
+			"description": "Variables: {fps} {cps} {maxcps} {clicks} {attempt} {percent} {time} {frame} {accuracy} {deaths} {speed} {level} {bot}. Use \\n for a new line."
+		},
+		"label3-slot": {
+			"type": "string",
+			"name": "Label 3 position",
+			"default": "Middle Right",
+			"one-of": [
+				"Off",
+				"Top Left",
+				"Top Center",
+				"Top Right",
+				"Middle Left",
+				"Center",
+				"Middle Right",
+				"Bottom Left",
+				"Bottom Center",
+				"Bottom Right"
+			]
+		},
+		"slot-noclip-acc": {
+			"type": "string",
+			"name": "Noclip accuracy position",
+			"default": "Off",
+			"one-of": [
+				"Off",
+				"Top Left",
+				"Top Center",
+				"Top Right",
+				"Middle Left",
+				"Center",
+				"Middle Right",
+				"Bottom Left",
+				"Bottom Center",
+				"Bottom Right"
+			],
+			"description": "Where to show your noclip accuracy."
+		},
+		"slot-noclip-deaths": {
+			"type": "string",
+			"name": "Noclip deaths position",
+			"default": "Off",
+			"one-of": [
+				"Off",
+				"Top Left",
+				"Top Center",
+				"Top Right",
+				"Middle Left",
+				"Center",
+				"Middle Right",
+				"Bottom Left",
+				"Bottom Center",
+				"Bottom Right"
+			],
+			"description": "Where to show how many times noclip saved you."
+		},
+		"search-query": {
+			"type": "string",
+			"name": "Menu search",
+			"default": "",
+			"description": "Used by the Search tab of the in-game menu."
 		}
 	}
 }

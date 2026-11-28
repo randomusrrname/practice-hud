@@ -59,7 +59,8 @@ class $modify(PhudVisualBaseLayer, GJBaseGameLayer) {
     // Portales de espejo: no voltean la pantalla.
     void toggleFlipped(bool flip, bool noEffects) {
         if (phud::on("no-mirror")) return;
-        GJBaseGameLayer::toggleFlipped(flip, noEffects);
+        // Instant mirror: el efecto se aplica sin animacion.
+        GJBaseGameLayer::toggleFlipped(flip, phud::on("instant-mirror") ? true : noEffects);
     }
 };
 

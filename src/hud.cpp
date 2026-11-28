@@ -64,10 +64,78 @@ namespace {
     }
 
     // Indices de estadisticas.
-    enum Stat { Fps, Cps, MaxCps, Clicks, Attempt, Percent, StatCount };
+    enum Stat { Fps, Cps, MaxCps, Clicks, Attempt, Percent, NoclipAcc, NoclipDeaths, StatCount };
     constexpr std::array<char const*, StatCount> kStatKeys = {
-        "slot-fps", "slot-cps", "slot-maxcps", "slot-clicks", "slot-attempt", "slot-percent"
+        "slot-fps", "slot-cps", "slot-maxcps", "slot-clicks", "slot-attempt", "slot-percent",
+        "slot-noclip-acc", "slot-noclip-deaths"
     };
+
+    // Reemplaza {variables} en el texto de un label personalizado.
+    struct Vars {
+        int fps = 0;
+        int cps = 0;
+        int maxCps = 0;
+        int clicks = 0;
+    };
+
+    std::string expandLabel(std::string tpl, Vars const& v) {
+        auto pl = PlayLayer::get();
+        std::string speed = "1.00";
+        if (phud::on("speedhack-on")) speed = fmt::format("{:.2f}", phud::num("speedhack"));
+
+        std::string level;
+        std::string time = "0.00";
+        int frame = 0;
+        int attempt = 0;
+        int percent = 0;
+        if (pl) {
+            if (pl->m_level) level = pl->m_level->m_levelName;
+            time = fmt::format("{:.2f}", pl->m_gameState.m_levelTime);
+            frame = static_cast<int>(pl->m_gameState.m_currentProgress);
+            attempt = pl->m_attempts;
+            percent = static_cast<int>(pl->getCurrentPercent());
+        }
+
+        std::string out;
+        out.reserve(tpl.size() + 16);
+        for (size_t i = 0; i < tpl.size(); ++i) {
+            char c = tpl[i];
+            if (c == '\\' && i + 1 < tpl.size() && tpl[i + 1] == 'n') {
+                out += '\n';
+                ++i;
+                continue;
+            }
+            if (c == '{') {
+                auto end = tpl.find('}', i);
+                if (end != std::string::npos) {
+                    auto name = tpl.substr(i + 1, end - i - 1);
+                    std::string val;
+                    bool known = true;
+                    if (name == "fps") val = std::to_string(v.fps);
+                    else if (name == "cps") val = std::to_string(v.cps);
+                    else if (name == "maxcps") val = std::to_string(v.maxCps);
+                    else if (name == "clicks") val = std::to_string(v.clicks);
+                    else if (name == "attempt") val = std::to_string(attempt);
+                    else if (name == "percent") val = std::to_string(percent);
+                    else if (name == "time") val = time;
+                    else if (name == "frame") val = std::to_string(frame);
+                    else if (name == "accuracy") val = fmt::format("{:.2f}", phud::g_noclipAcc);
+                    else if (name == "deaths") val = std::to_string(phud::g_noclipDeaths);
+                    else if (name == "speed") val = speed;
+                    else if (name == "level") val = level;
+                    else if (name == "bot") val = phud::botStatus();
+                    else known = false;
+                    if (known) {
+                        out += val;
+                        i = end;
+                        continue;
+                    }
+                }
+            }
+            out += c;
+        }
+        return out;
+    }
 }
 
 class HudNode : public CCNode {
@@ -90,6 +158,10 @@ protected:
     bool m_merge = false;
     std::array<int, StatCount> m_slot{};
     std::array<std::string, StatCount> m_name{};
+
+    std::array<bool, 3> m_lbOn{};
+    std::array<int, 3> m_lbSlot{};
+    std::array<std::string, 3> m_lbText{};
 
     bool init() override {
         if (!CCNode::init()) return false;
@@ -161,6 +233,15 @@ protected:
         m_name[Clicks] = phud::tr("Clicks");
         m_name[Attempt] = phud::tr("Attempt");
         m_name[Percent] = phud::tr("Percent");
+        m_name[NoclipAcc] = phud::tr("Accuracy");
+        m_name[NoclipDeaths] = phud::tr("Deaths");
+
+        for (int i = 0; i < 3; ++i) {
+            auto k = [&](char const* s) { return fmt::format("label{}-{}", i + 1, s); };
+            m_lbOn[i] = mod->getSettingValue<bool>(k("enabled"));
+            m_lbSlot[i] = phud::slotIndex(mod->getSettingValue<std::string>(k("slot")));
+            m_lbText[i] = mod->getSettingValue<std::string>(k("text"));
+        }
 
         float scale = static_cast<float>(mod->getSettingValue<double>("hud-scale"));
         auto opacity = static_cast<GLubyte>(mod->getSettingValue<int64_t>("hud-opacity"));
@@ -240,6 +321,14 @@ public:
         if (auto pl = PlayLayer::get()) {
             add(m_slot[Attempt], fmt::format("{}: {}", m_name[Attempt], pl->m_attempts));
             add(m_slot[Percent], fmt::format("{}%", static_cast<int>(pl->getCurrentPercent())));
+            add(m_slot[NoclipAcc], fmt::format("{}: {:.2f}%", m_name[NoclipAcc], phud::g_noclipAcc));
+            add(m_slot[NoclipDeaths], fmt::format("{}: {}", m_name[NoclipDeaths], phud::g_noclipDeaths));
+        }
+
+        // Labels personalizados.
+        Vars vars{m_fps, g_clicks.cps(), g_clicks.maxCps, g_clicks.total};
+        for (int i = 0; i < 3; ++i) {
+            if (m_lbOn[i] && m_lbSlot[i] > 0) add(m_lbSlot[i], expandLabel(m_lbText[i], vars));
         }
 
         for (int i = 0; i < 9; ++i) {

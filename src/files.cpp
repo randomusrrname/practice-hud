@@ -20,6 +20,10 @@ namespace {
 }
 
 namespace phud {
+    std::string configDir() {
+        return pathStr(geode::Mod::get()->getConfigDir());
+    }
+
     std::string imagesDir() {
         static std::string const dir = [] {
             auto base = pathStr(geode::Mod::get()->getConfigDir());

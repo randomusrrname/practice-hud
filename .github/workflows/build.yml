@@ -27,7 +27,7 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           # Geode v6 beta 1. Si el build falla por el SDK, cambia a "nightly".
-          sdk: v6.0.0-beta.1
+          sdk: v6.0.0
           combine: true
           target: ${{ matrix.config.target }}
 

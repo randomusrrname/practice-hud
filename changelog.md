@@ -1,3 +1,16 @@
+# v4.0.0
+- Updated for Geode v6.0.0 (stable).
+- Noclip: accuracy and death counters (HUD stats), plus optional accuracy limit and death limit.
+- Replay bot: record your clicks and replay them (9 macro slots, saved in the mod's config folder). Experimental.
+- Frame stepper with on-screen arrows (ticks per step configurable).
+- Level: instant mirror, no shake (incl. end shake), layout mode (simple), all passable, random seed, solid wave trail.
+- Hitboxes: hitbox trail and "only show death object".
+- Bypass: no level kick, copy bypass, verify bypass, end-screen cheat indicator.
+- Custom labels (3): your own text with variables {fps} {cps} {maxcps} {clicks} {attempt} {percent} {time} {frame} {accuracy} {deaths} {speed} {level} {bot}.
+- Menu: 12 tabs, arrows to scroll long pages, themes (Default, Catppuccin Macchiato, Midnight, Light),
+  new accent colors (Mauve, Teal) and a Search tab.
+- Safe mode now also counts all passable, layout mode, random seed and bot replay as cheats.
+
 # v3.5.0
 - 12 new hacks: Jump hack, Respawn delay (0 = instant), No mirror portal, No glow, No respawn flash,
   No music fade out, FPS bypass (+ target), Unlock paths, Unlock music customizer, No checkpoint limit.

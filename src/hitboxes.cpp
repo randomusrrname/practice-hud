@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <deque>
 
 using namespace geode::prelude;
 
@@ -27,6 +28,8 @@ namespace {
 class $modify(PhudHitboxLayer, PlayLayer) {
     struct Fields {
         CCDrawNode* node = nullptr;
+        std::deque<CCRect> trail; // recorrido del jugador 1
+        std::deque<CCRect> trail2; // recorrido del jugador 2
     };
 
     // Crea (una vez) el nodo donde se dibuja. Va en el mismo padre que el
@@ -58,6 +61,7 @@ class $modify(PhudHitboxLayer, PlayLayer) {
         node->clear();
         if (!show) return;
 
+        bool deathOnly = phud::on("hitbox-death-only");
         bool solids = phud::on("hitbox-solids");
         bool hazards = phud::on("hitbox-hazards");
         bool others = phud::on("hitbox-others");
@@ -80,7 +84,11 @@ class $modify(PhudHitboxLayer, PlayLayer) {
         int first = std::max(m_leftSectionIndex, 0);
         int firstRow = std::max(m_bottomSectionIndex, 0);
 
-        for (int i = first; i <= m_rightSectionIndex && i < sectionCount; ++i) {
+        auto magenta = ccc4f(1.f, 0.f, 0.8f, 1.f);
+        auto magentaFill = ccc4f(1.f, 0.f, 0.8f, std::max(fill, 0.35f));
+
+        // "Solo el objeto de muerte": no se dibuja ningun objeto hasta que mueres.
+        for (int i = first; !deathOnly && i <= m_rightSectionIndex && i < sectionCount; ++i) {
             auto column = m_sections[i];
             auto sizes = i < static_cast<int>(m_sectionSizes.size()) ? m_sectionSizes[i] : nullptr;
             if (!column || !sizes) continue;
@@ -122,6 +130,35 @@ class $modify(PhudHitboxLayer, PlayLayer) {
             }
         }
 
+        // Objeto que mato al jugador, resaltado.
+        if (deathOnly && phud::g_deathObject && m_player1 && m_player1->m_isDead) {
+            auto obj = phud::g_deathObject;
+            if (obj->m_objectRadius > 0.f) {
+                float radius = std::max(obj->m_scaleX, obj->m_scaleY) * obj->m_objectRadius;
+                node->drawCircle(obj->getPosition(), radius, magentaFill, 0.6f, magenta, 20);
+            } else {
+                drawRect(node, obj->getObjectRect(), magentaFill, 0.6f, magenta);
+            }
+        }
+
+        // Recorrido de la hitbox (trail).
+        if (phud::on("hitbox-trail")) {
+            auto maxLen = static_cast<size_t>(std::max(10.0, phud::num("hitbox-trail-length")));
+            auto push = [&](std::deque<CCRect>& q, PlayerObject* p, bool active) {
+                if (!p) return;
+                if (active && !p->m_isDead && !m_isPaused) q.push_back(p->getObjectRect());
+                while (q.size() > maxLen) q.pop_front();
+                for (auto const& r : q) {
+                    drawRect(node, r, ccc4f(1.f, 1.f, 0.f, 0.f), 0.2f, ccc4f(1.f, 1.f, 0.f, 0.55f));
+                }
+            };
+            push(m_fields->trail, m_player1, true);
+            push(m_fields->trail2, m_player2, m_gameState.m_isDualMode);
+        } else if (!m_fields->trail.empty() || !m_fields->trail2.empty()) {
+            m_fields->trail.clear();
+            m_fields->trail2.clear();
+        }
+
         // Jugadores: caja exterior (amarillo) y caja interior (verde).
         auto drawPlayer = [&](PlayerObject* player) {
             if (!player) return;
@@ -130,5 +167,11 @@ class $modify(PhudHitboxLayer, PlayLayer) {
         };
         drawPlayer(m_player1);
         if (m_gameState.m_isDualMode) drawPlayer(m_player2);
+    }
+
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        m_fields->trail.clear();
+        m_fields->trail2.clear();
     }
 };

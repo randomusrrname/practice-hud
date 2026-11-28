@@ -24,8 +24,15 @@ namespace phud {
     // (noclip que evito una muerte, o speedhack). Se reinicia al reaparecer.
     inline bool g_tripped = false;
 
+    // Estado compartido (se llena en cheats.cpp / bot.cpp y lo lee el HUD).
+    inline int g_noclipDeaths = 0;
+    inline float g_noclipAcc = 100.f;
+    inline GameObject* g_deathObject = nullptr; // objeto que mato al jugador (solo mientras dura el nivel)
+
     inline bool cheatsOn() {
-        return on("noclip") || on("jump-hack") || (on("speedhack-on") && num("speedhack") != 1.0);
+        return on("noclip") || on("jump-hack") || on("all-passable") || on("layout-mode")
+            || on("random-seed") || (on("speedhack-on") && num("speedhack") != 1.0)
+            || str("bot-mode") == "Replay";
     }
 
     inline bool safeModeActive() {
@@ -52,6 +59,12 @@ namespace phud {
     // files.cpp: carpeta de imagenes y lista de PNG que hay dentro.
     std::string imagesDir();
     std::vector<std::string> listImages();
+
+    // files.cpp: carpeta de configuracion del mod como texto.
+    std::string configDir();
+
+    // bot.cpp: texto de estado del bot ("Off", "Recording (12)", "Replay 3/40") y numero de eventos.
+    std::string botStatus();
 
     // ball.cpp / gui.cpp
     void spawnBall();
